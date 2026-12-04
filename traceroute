@@ -2,17 +2,20 @@
 from parser import parse_args
 from icmp_tracer import send_icmp_request
 from tcp_tracer import send_tcp_request
+from udp_tracer import send_udp_request
 
 
 def main():
     args = parse_args()
-    if args.protocol == "udp" or ":" in args.ip_address:
+    if ":" in args.ip_address:
         print(args)
         return
 
     for ttl in range(1, args.max_requests + 1):
         if args.protocol == "tcp":
             result = send_tcp_request(args.ip_address, ttl, args.timeout, args.port)
+        elif args.protocol == "udp":
+            result = send_udp_request(args.ip_address, ttl, args.timeout, args.port)
         else:
             result = send_icmp_request(args.ip_address, ttl, args.timeout)
         if result is None:
