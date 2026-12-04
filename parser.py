@@ -13,6 +13,8 @@ def parse_args(argv=None):
     parser.add_argument("-n", dest="max_requests", type=int, default=30, help="максимум запросов (по умолчанию 30)")
     parser.add_argument("-v", dest="verbose", action="store_true", help="показывать номер автономной системы")
     args = parser.parse_args(argv)
+    if args.protocol == "tcp" and args.port is None:
+        args.port = 80
 
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("-t должен быть конечным числом больше нуля")
