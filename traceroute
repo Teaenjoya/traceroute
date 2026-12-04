@@ -1,15 +1,31 @@
 #!/usr/bin/env python3
 from parser import parse_args
-from icmp_check import trace_icmp
+from icmp_tracer import send_icmp_request
+from tcp_tracer import send_tcp_request
+from udp_tracer import send_udp_request
 
 
 def main():
     args = parse_args()
-    if args.protocol != "icmp" or ":" in args.ip_address:
+    if ":" in args.ip_address:
         print(args)
         return
 
-    trace_icmp(args.ip_address, args.max_requests, args.timeout)
+    for ttl in range(1, args.max_requests + 1):
+        if args.protocol == "tcp":
+            result = send_tcp_request(args.ip_address, ttl, args.timeout, args.port)
+        elif args.protocol == "udp":
+            result = send_udp_request(args.ip_address, ttl, args.timeout, args.port)
+        else:
+            result = send_icmp_request(args.ip_address, ttl, args.timeout)
+        if result is None:
+            print(f"{ttl} *")
+            continue
+
+        response_ip, finished, time_ms = result
+        print(f"{ttl} {response_ip} {time_ms:.2f}")
+        if finished:
+            break
 
 
 if __name__ == "__main__":

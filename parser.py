@@ -3,6 +3,9 @@ import math
 from ipaddress import ip_address
 
 
+default_port = 80
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(prog="traceroute", description="Трассировка маршрута до IP-адреса.")
     parser.add_argument("ip_address", metavar="IP_ADDRESS", help="IPv4- или IPv6-адрес узла")
@@ -13,6 +16,8 @@ def parse_args(argv=None):
     parser.add_argument("-n", dest="max_requests", type=int, default=30, help="максимум запросов (по умолчанию 30)")
     parser.add_argument("-v", dest="verbose", action="store_true", help="показывать номер автономной системы")
     args = parser.parse_args(argv)
+    if args.protocol in ("tcp", "udp") and args.port is None:
+        args.port = default_port
 
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("-t должен быть конечным числом больше нуля")
