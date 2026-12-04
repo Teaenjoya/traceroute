@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 from parser import parse_args
+from icmp_check import trace_icmp
 
 
 def main():
     args = parse_args()
-    print(args)
+    if args.protocol != "icmp" or ":" in args.ip_address:
+        print(args)
+        return
+
+    trace_icmp(args.ip_address, args.max_requests, args.timeout)
 
 
 if __name__ == "__main__":
