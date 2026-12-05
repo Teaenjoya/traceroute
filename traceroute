@@ -3,6 +3,7 @@ from parser import parse_args
 from icmp_tracer import send_icmp_request
 from tcp_tracer import send_tcp_request
 from udp_tracer import send_udp_request
+from whois import get_asn
 
 
 def main():
@@ -20,7 +21,10 @@ def main():
             continue
 
         response_ip, finished, time_ms = result
-        print(f"{ttl} {response_ip} {time_ms:.2f}")
+        line = f"{ttl} {response_ip} {time_ms:.2f}"
+        if args.verbose:
+            line += f" {get_asn(response_ip)}"
+        print(line)
         if finished:
             break
 
