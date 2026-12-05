@@ -1,19 +1,22 @@
-from scapy.all import ICMP, IP, UDP, sr1
+from scapy.all import ICMP, ICMPv6DestUnreach, ICMPv6TimeExceeded, UDP, sr1
+from ip_packet import build_ip_header
 
 
 start_port = 49512
 
 
 def send_udp_request(ip, ttl, timeout, port):
-    packet = IP(dst=ip, ttl=ttl) / UDP(sport=start_port + ttl, dport=port)
+    packet = build_ip_header(ip, ttl) / UDP(sport=start_port + ttl, dport=port)
     response = sr1(packet, timeout=timeout, verbose=False)
     if response is None:
         return None
 
-    response_ip = response[IP].src
-    protocol_response = response[IP].payload
+    response_ip = response.src
+    protocol_response = response.payload
     if isinstance(protocol_response, ICMP):
         finished = protocol_response.type == 3
+    elif isinstance(protocol_response, (ICMPv6TimeExceeded, ICMPv6DestUnreach)):
+        finished = isinstance(protocol_response, ICMPv6DestUnreach)
     elif isinstance(protocol_response, UDP):
         finished = response_ip == ip
     else:
